@@ -580,10 +580,14 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
         if not (-0.15 < v.x < 1.15 and -0.15 < v.y < 1.15 and v.z > 0): continue
         add_rim(ob, cam, color=col, power=power, name=f'rim_{name}')
         if light == 'blackout' and walking:   # v18e: low cold back-light from the fridges -> long shadow reaching toward camera
-            ld = bpy.data.lights.new(f'longshadow_{name}', 'SPOT'); ld.energy = 900.0; ld.color = (0.25, 0.85, 0.95)
-            ld.spot_size = math.radians(40); ld.spot_blend = 0.4; ld.shadow_soft_size = 0.05
+            ld = bpy.data.lights.new(f'longshadow_{name}', 'SPOT'); ld.energy = 380.0; ld.color = (0.25, 0.85, 0.95)   # v18f: softer, narrower: a shadow, not a pool
+            ld.spot_size = math.radians(28); ld.spot_blend = 0.85; ld.shadow_soft_size = 0.05
             lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo); lo.location = (px, py + 3.2, 1.1)
             lo.rotation_euler = (Vector((px, py - 1.5, 0.0)) - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
+            ld = bpy.data.lights.new(f'facefill_{name}', 'POINT'); ld.energy = 25.0; ld.color = (0.55, 0.75, 1.0); ld.use_shadow = False   # v18f: the face is a dim shape, not a black ball
+            fo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(fo)
+            cp = Vector(cam.matrix_world.translation); dvec = (cp - Vector((px, py, 0))); dvec.z = 0; dvec.normalize()
+            fo.location = Vector((px, py, 1.75)) + dvec * 1.3
         near_glass = py < 1.6   # v17c: at the glass front (s05 VINCE): face half-dark, cold light from outside
         if light in ('normal', 'dim', 'flicker'):
             kw = {'power': 320.0, 'color': (1.0, 0.86, 0.68)} if shot.get('mood') == 'uneasy' else ({'power': 160.0} if near_glass else {})
@@ -640,7 +644,7 @@ def uneasy_grade(chars=None):
     for L in _STATE.get('lamps', []):
         if L.location.y > yc + 0.5: L.data.energy *= 0.5
 
-def roll_can(start, f0, f1, direction=(-1.0, 0.0), dist=1.2, r=0.055, h=0.12, color=(0.9, 0.22, 0.27)):
+def roll_can(start, f0, f1, direction=(-1.0, 0.0), dist=1.2, r=0.083, h=0.18, color=(0.9, 0.22, 0.27)):
     """v18d: a soda can that drops at frame f0 near `start` (x, y) and rolls `dist` m along `direction` until f1
     (ease-out, spins by the distance rolled, one small bounce at the drop). Parked out of view before f0. yaml prop:
     {item: can_roll, from_u: 0.6, dir: [-1, 0], dist: 1.2} -> shot.py calls roll_can(hero xy + 0.3 m forward, ...)."""
