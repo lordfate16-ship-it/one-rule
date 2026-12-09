@@ -555,16 +555,21 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
         if ob is None: continue
         if light == 'blackout' and name == 'cashier': continue   # DORIS stays a shape in the dark (only her lenses catch light)
         add_rim(ob, cam, color=col, power=power, name=f'rim_{name}')
-        near_glass = ob.location.y < 1.6   # v17c: at the glass front (s05 VINCE): face half-dark, cold light from outside
+        # v17h: set_mood runs BEFORE the walk is animated, so judge 'at the glass' by where the char ends up (yaml anim.walk)
+        px, py = ob.location.x, ob.location.y
+        for c in shot.get('chars') or []:
+            w = (c.get('anim') or {}).get('walk')
+            if c.get('who') == name and w and len(w) >= 4: px, py = w[-2], w[-1]
+        near_glass = py < 1.6   # v17c: at the glass front (s05 VINCE): face half-dark, cold light from outside
         if light in ('normal', 'dim', 'flicker'):
             kw = {'power': 320.0, 'color': (1.0, 0.86, 0.68)} if shot.get('mood') == 'uneasy' else ({'power': 160.0} if near_glass else {})
             add_key(ob, cam, name=f'key_{name}', **kw)
         if near_glass and light != 'blackout':
-            head = Vector((ob.location.x, ob.location.y, 1.6))
-            ld = bpy.data.lights.new(f'glass_rim_{name}', 'SPOT'); ld.energy = 900.0; ld.color = (0.35, 0.6, 1.0)
-            ld.spot_size = math.radians(30); ld.spot_blend = 0.5; ld.shadow_soft_size = 0.1
+            head = Vector((px, py, 1.6))
+            ld = bpy.data.lights.new(f'glass_rim_{name}', 'SPOT'); ld.energy = 1400.0; ld.color = (0.35, 0.6, 1.0)
+            ld.spot_size = math.radians(35); ld.spot_blend = 0.5; ld.use_shadow = False   # no shadow: the door glass would block it
             lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo)
-            lo.location = (ob.location.x, -1.4, 2.3); lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
+            lo.location = (px, -1.4, 2.3); lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
     # v17e: lamp shadows cost a lot on the runners -> keep them only on the 4 lamps nearest to what the camera sees
     fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); focus = Vector(cam.matrix_world.translation) + fwd * 3.0
     lamps = sorted(_STATE.get('lamps', []), key=lambda L: (Vector(L.location) - focus).length)
