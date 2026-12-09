@@ -569,7 +569,9 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
             ld = bpy.data.lights.new(f'glass_rim_{name}', 'SPOT'); ld.energy = 1400.0; ld.color = (0.35, 0.6, 1.0)
             ld.spot_size = math.radians(35); ld.spot_blend = 0.5; ld.use_shadow = False   # no shadow: the door glass would block it
             lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo)
-            lo.location = (px, -1.4, 2.3); lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
+            lo.location = (px, -1.4, 2.3)
+            for L in _STATE.get('lamps', []):   # v17i: the ceiling lamp right above the door char burns the face: half it
+                if abs(L.location.x - px) < 2.1 and L.location.y < py + 2.6: L.data.energy *= 0.5; lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
     # v17e: lamp shadows cost a lot on the runners -> keep them only on the 4 lamps nearest to what the camera sees
     fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); focus = Vector(cam.matrix_world.translation) + fwd * 3.0
     lamps = sorted(_STATE.get('lamps', []), key=lambda L: (Vector(L.location) - focus).length)
