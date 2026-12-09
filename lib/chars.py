@@ -1,4 +1,4 @@
-# Characters + props for ONE RULE / AISLE 9 (Blender 4.2, toon).  Owner: King.  v7.9 (push_talk no arm-through-chest; living arms: talk gestures + stock shelf work, DORIS mouth gain; push_talk lowers the near arm; VINCE back details; animate: push/push_talk, torso shares big head turns, loud VINCE suit)
+# Characters + props for ONE RULE / AISLE 9 (Blender 4.2, toon).  Owner: King.  v8.0 (walk: posed arms hang + swing; push_talk no arm-through-chest; living arms: talk gestures + stock shelf work, DORIS mouth gain; push_talk lowers the near arm; VINCE back details; animate: push/push_talk, torso shares big head turns, loud VINCE suit)
 # animate(root, t, mouth=0, walk=0, look=0, state='idle'): call every frame. breath, auto-blink, mouth 0..1,
 #   walk = gait phase 0..1 (0 = neutral), look = head turn in degrees on top of the pose, state: idle|talk|walk|run|scared|still
 # make_char(who, pose='stand', face='neutral', loc=(0,0,0), rot=0, dark=False) -> root Empty
@@ -290,7 +290,14 @@ def animate(root, t, mouth=0.0, walk=0.0, look=0.0, state='idle'):
             j.rotation_euler.z -= R(tw)   # cancel the torso twist so both hands stay planted on the door
         else:
             j.rotation_euler.z = 0.0
-            if gait: j.rotation_euler.x = -0.7 * swing * math.sin(ph + i * math.pi); continue
+            if gait:
+                # v8.0 walking in a posed body (e.g. pose 'run' + walk): first let the posed arm hang, then swing it at the side
+                rest = 0.0
+                Pp = POSES.get(root.get('k_pose', 'stand'))
+                if Pp and state != 'run':
+                    ax, ay, az = Pp['arms'][i]; vy, vz = ay, az - Pp['hip'] - 0.52
+                    rest = math.atan2(-vy, -vz)   # >0 = posed forward of straight down
+                j.rotation_euler.x = rest - 0.7 * swing * math.sin(ph + i * math.pi); continue
             if state == 'still': j.rotation_euler.x = 0.0; continue
             a = R(2) * math.sin(0.9 * t + i); zz = 0.0
             # v7.8 no mannequin arms: talking = small hand gestures that follow the voice, never two arms in sync
