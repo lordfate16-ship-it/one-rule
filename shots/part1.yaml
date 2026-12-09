@@ -38,7 +38,7 @@ shots:
     at: aisle3
     pose: stock
     face: neutral
-    yaw: 55
+    yaw: 80
     anim:
       look:
       - 25
@@ -48,6 +48,8 @@ shots:
   line:
     who: hero
     text: Third night. Easy money.
+  sfx_cues:
+  - {cue: can_roll, t: 1.5}
   sfx:
   - hum
   - can_roll
