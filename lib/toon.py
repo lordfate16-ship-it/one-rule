@@ -15,7 +15,12 @@ def toon_mat(name, color, shadow=None, emit=0.0):
     s2r = nt.nodes.new('ShaderNodeShaderToRGB')
     ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
     e = ramp.color_ramp.elements
-    e[0].position = 0.0; e[0].color = (shadow, shadow, shadow * 1.08, 1) if SHADOW > 0.2 else (shadow * 0.6, shadow * 0.8, shadow * 2.2, 1)
+    if SHADOW > 0.2:   # lit shots: saturated, hue-keeping shadow band (yellow -> amber, not olive/grey)
+        _mx = max(max(color[:3]), 1e-3); _k = [max(0.15, (c / _mx)) ** 0.6 for c in color[:3]]
+        _b = shadow * 1.35
+        e[0].color = (min(1, _b * _k[0] * 1.05), min(1, _b * _k[1] * 0.97), min(1, _b * _k[2] * 1.0), 1)
+    else: e[0].color = (shadow * 0.6, shadow * 0.8, shadow * 2.2, 1)
+    e[0].position = 0.0
     e[1].position = 0.18; e[1].color = (0.8, 0.8, 0.82, 1)
     e3 = e.new(0.55); e3.color = (1, 1, 1, 1)
     mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
