@@ -569,12 +569,21 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
     for name, ob in (chars or {}).items():
         if ob is None: continue
         if light == 'blackout' and name == 'cashier': continue   # DORIS stays a shape in the dark (only her lenses catch light)
-        add_rim(ob, cam, color=col, power=power, name=f'rim_{name}')
         # v17h: set_mood runs BEFORE the walk is animated, so judge 'at the glass' by where the char ends up (yaml anim.walk)
-        px, py = ob.location.x, ob.location.y
+        px, py = ob.location.x, ob.location.y; walking = False
         for c in shot.get('chars') or []:
             w = (c.get('anim') or {}).get('walk')
-            if c.get('who') == name and w and len(w) >= 4: px, py = w[-2], w[-1]
+            if c.get('who') == name and w and len(w) >= 4: px, py = w[-2], w[-1]; walking = True
+        # v18e: a char outside the frame gets NO rim/key: its spot otherwise lands on the floor in front of the camera (s09 pool)
+        from bpy_extras.object_utils import world_to_camera_view
+        v = world_to_camera_view(bpy.context.scene, cam, Vector((px, py, 1.2)))
+        if not (-0.15 < v.x < 1.15 and -0.15 < v.y < 1.15 and v.z > 0): continue
+        add_rim(ob, cam, color=col, power=power, name=f'rim_{name}')
+        if light == 'blackout' and walking:   # v18e: low cold back-light from the fridges -> long shadow reaching toward camera
+            ld = bpy.data.lights.new(f'longshadow_{name}', 'SPOT'); ld.energy = 900.0; ld.color = (0.25, 0.85, 0.95)
+            ld.spot_size = math.radians(40); ld.spot_blend = 0.4; ld.shadow_soft_size = 0.05
+            lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo); lo.location = (px, py + 3.2, 1.1)
+            lo.rotation_euler = (Vector((px, py - 1.5, 0.0)) - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
         near_glass = py < 1.6   # v17c: at the glass front (s05 VINCE): face half-dark, cold light from outside
         if light in ('normal', 'dim', 'flicker'):
             kw = {'power': 320.0, 'color': (1.0, 0.86, 0.68)} if shot.get('mood') == 'uneasy' else ({'power': 160.0} if near_glass else {})
@@ -584,9 +593,9 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
             ld = bpy.data.lights.new(f'glass_rim_{name}', 'SPOT'); ld.energy = 1400.0; ld.color = (0.35, 0.6, 1.0)
             ld.spot_size = math.radians(35); ld.spot_blend = 0.5; ld.use_shadow = False   # no shadow: the door glass would block it
             lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo)
-            lo.location = (px, -1.4, 2.3)
+            lo.location = (px, -1.4, 2.3); lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
             for L in _STATE.get('lamps', []):   # v17i: the ceiling lamp right above the door char burns the face: half it
-                if abs(L.location.x - px) < 2.1 and L.location.y < py + 2.6: L.data.energy *= 0.5; lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
+                if abs(L.location.x - px) < 2.1 and L.location.y < py + 2.6: L.data.energy *= 0.5
     # v17e: lamp shadows cost a lot on the runners -> keep them only on the 4 lamps nearest to what the camera sees
     fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); focus = Vector(cam.matrix_world.translation) + fwd * 3.0
     lamps = sorted(_STATE.get('lamps', []), key=lambda L: (Vector(L.location) - focus).length)
