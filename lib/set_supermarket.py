@@ -569,6 +569,14 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
     fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); focus = Vector(cam.matrix_world.translation) + fwd * 3.0
     lamps = sorted(_STATE.get('lamps', []), key=lambda L: (Vector(L.location) - focus).length)
     for k, L in enumerate(lamps): L.data.use_shadow = k < int(os.environ.get('LAMP_SHADOWS', 4))
+    # v17f: CPU-EEVEE budget: lamp shadows hard (soft size 0 = no shadow ray jitter), no shadows on practical glows /
+    # exterior sodium (they never cast a visible shadow in frame), cheaper shadow maps, tighter light culling
+    for L in lamps: L.data.shadow_soft_size = 0.0
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT' and o.name.startswith(('sodium', 'fridge_glow', 'exit_glow', 'night_', 'street_light')): o.data.use_shadow = False
+    ee = bpy.context.scene.eevee
+    for a, v in (('shadow_ray_count', 1), ('shadow_step_count', 1), ('shadow_resolution_scale', 0.5), ('light_threshold', 0.05)):
+        if hasattr(ee, a): setattr(ee, a, v)
     if shot.get('mood') == 'uneasy': uneasy_grade(chars)
     if light == 'blackout':   # v17d: red endcaps/pennants glow too saturated in the dark and pull the eye off the silhouette
         for m in bpy.data.materials:
