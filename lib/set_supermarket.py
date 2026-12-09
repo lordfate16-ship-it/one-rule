@@ -631,6 +631,25 @@ def uneasy_grade(chars=None):
     for L in _STATE.get('lamps', []):
         if L.location.y > yc + 0.5: L.data.energy *= 0.5
 
+def roll_can(start, f0, f1, direction=(-1.0, 0.0), dist=1.2, r=0.055, h=0.12, color=(0.9, 0.22, 0.27)):
+    """v18d: a soda can that drops at frame f0 near `start` (x, y) and rolls `dist` m along `direction` until f1
+    (ease-out, spins by the distance rolled, one small bounce at the drop). Parked out of view before f0. yaml prop:
+    {item: can_roll, from_u: 0.6, dir: [-1, 0], dist: 1.2} -> shot.py calls roll_can(hero xy + 0.3 m forward, ...)."""
+    g = Geo(); g.cyl('can', toon_mat('can_red', color), (0, 0, 0), r, h, segs=14, axis='X')
+    g.cyl('can_lid', toon_mat('can_lid', (0.75, 0.77, 0.8)), (h / 2 + 0.002, 0, 0), r * 0.9, 0.006, segs=14, axis='X')
+    can = bpy.data.objects.new('can_roll', None); bpy.context.scene.collection.objects.link(can)
+    for o in g.emit(_coll('set_props'), 'can_').values(): o.parent = can
+    d = Vector((direction[0], direction[1], 0)).normalized(); s0 = Vector((start[0], start[1], r))
+    can.rotation_euler = (0, 0, math.atan2(d.y, d.x) + math.pi / 2)   # local X (can axis) across the roll direction
+    can.location = (s0.x, s0.y, -5.0); can.keyframe_insert('location', frame=max(1, f0 - 1))
+    n = max(2, f1 - f0)
+    for k in range(n + 1):
+        t = k / n; e = 1 - (1 - t) ** 2.2; pos = s0 + d * dist * e
+        if k < n * 0.15: pos.z = r + 0.08 * math.sin(math.pi * k / max(1, n * 0.15))   # drop bounce
+        can.location = pos; can.keyframe_insert('location', frame=f0 + k)
+        can.rotation_euler[0] = -dist * e / r; can.keyframe_insert('rotation_euler', index=0, frame=f0 + k)
+    return can
+
 def set_rain(f0, f1, speed=9.0):
     """Rain streaks fall continuously outside (cycled every ~0.7 s); call once per shot with its frame range."""
     rain = _STATE.get('rain') or bpy.data.objects.get('rain')

@@ -54,6 +54,12 @@ shots:
   hud:
     time: 2:58 AM
   props:
+  - item: can_roll
+    from_u: 0.6
+    dir:
+    - -1
+    - 0
+    dist: 1.2
   - item: wet_floor
     state: standing
     offset:

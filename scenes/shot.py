@@ -73,6 +73,10 @@ for p in shot.get('props') or []:
         setm.set_wet_floor(p.get('state', 'standing'))
         if p.get('offset') and bpy.data.objects.get('wet_floor'): _wf = bpy.data.objects['wet_floor']; _wf.location.x += p['offset'][0]; _wf.location.y += p['offset'][1]
         if p.get('state') == 'fallen' and p.get('animate_from_shot_start'): WOBBLE = bpy.data.objects.get('wet_floor')
+    if p.get('item') == 'can_roll' and hasattr(setm, 'roll_can'):   # Mohsen v18d: the dropped can rolls away (s02)
+        _NN = max(1, round(shot['dur'] * RFPS)); _h = CH.get(p.get('who', 'hero'))
+        _st = (_h.location.x + 0.3 * math.sin(_h.rotation_euler.z), _h.location.y - 0.3 * math.cos(_h.rotation_euler.z)) if _h else tuple(p.get('at', (2.0, 6.0)))
+        setm.roll_can(_st, int(p.get('from_u', 0.6) * _NN) + 1, _NN + 1, tuple(p.get('dir', (-1, 0))), p.get('dist', 1.2))
     if p.get('item') == 'stocker_arm' and hasattr(chm, 'make_arm'):
         _arm = chm.make_arm(tuple(p.get('loc', (0, 8, 1.3))), p.get('rot', 0), p.get('reach', 1.4), dark)
         if p.get('reach_keys') and _arm:   # [[u, fraction_out], ...]: arm slides out of the shelf gap along its own axis
