@@ -404,7 +404,7 @@ def build(dark=False, seed=9, products=True):
 
 # 3 AM fluorescent: slightly cold and green. Blackout = dark but readable: fridges, EXIT and the street light keep silhouettes.
 LIGHTS = {  # area lamp W, lamp colour, panel emission, night fill W, sun, (fridge glow W, exit W, street W)
-    'normal': (130, (0.86, 1.0, 0.9), 6.0, 0, 0.2, (60, 15, 150)),   # v17: brighter pools, sun fill halved -> contrast
+    'normal': (130, (0.92, 1.0, 0.94), 6.0, 0, 0.2, (60, 15, 150)),   # v17: brighter pools, sun fill halved -> contrast
     'dim': (45, (0.95, 0.9, 0.7), 1.5, 25, 0.25, (160, 60, 250)),
     'blackout': (0, (1, 1, 1), 0.0, 20, 0.0, (380, 160, 420)),
     'red_alarm': (120, (1.0, 0.12, 0.1), 0.8, 0, 0.0, (60, 30, 150)),
@@ -541,7 +541,7 @@ def add_haze(density=0.012, color=(0.75, 0.85, 1.0)):
     nt.links.new(vol.outputs[0], out.inputs['Volume'])
     return vol
 
-def add_key(target, cam, power=500.0, color=(1.0, 0.93, 0.82), side=1, name=None):
+def add_key(target, cam, power=700.0, color=(1.0, 0.95, 0.88), side=1, name=None):   # v18c: brighter, more neutral: RED's yellow hoodie stays yellow
     """Warm directional key from camera-left/above (45 deg): gives faces a lit side and a shadow side."""
     tgt = Vector(target.matrix_world.translation) if hasattr(target, 'matrix_world') else Vector(target)
     cpos = Vector(cam.matrix_world.translation)
