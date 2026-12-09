@@ -264,6 +264,7 @@ shots:
     shot: close
     target: checkout
     angle: dutch
+    roll: 8  # Sina: subtle unease, not comedy
     move: push_in
     pos:
     - -0.5
