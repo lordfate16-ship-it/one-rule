@@ -566,6 +566,9 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
             lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo)
             lo.location = (ob.location.x, -1.4, 2.3); lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
     if shot.get('mood') == 'uneasy': uneasy_grade(chars)
+    if light == 'blackout':   # v17d: red endcaps/pennants glow too saturated in the dark and pull the eye off the silhouette
+        for m in bpy.data.materials:
+            if m.name.startswith(('endcap', 'red', 'pennant')): _grade_mat(m, 0.5, 0.45)
     if f0 is not None and f1 is not None:
         if light in ('normal', 'dim') and f1 - f0 > 20: aisle9_flicker(f0, f1, seed=hash(shot.get('id', '')) % 997)
         if light == 'flicker': blackout_cascade(f0 + (f1 - f0) // 3, f1)

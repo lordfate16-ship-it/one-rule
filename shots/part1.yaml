@@ -438,6 +438,9 @@ shots:
   props:
   - item: wet_floor
     state: standing
+    offset:  # Sina: move sign out of VINCE's walk path (ends x=2.6), toward camera + right shelf; stays under AISLE 9
+    - 0.5
+    - -1.5
   - item: stocker_arm
     loc:
     - 3.6
