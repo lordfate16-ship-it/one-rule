@@ -557,7 +557,7 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
         add_rim(ob, cam, color=col, power=power, name=f'rim_{name}')
         near_glass = ob.location.y < 1.6   # v17c: at the glass front (s05 VINCE): face half-dark, cold light from outside
         if light in ('normal', 'dim', 'flicker'):
-            kw = {'power': 280.0, 'color': (0.85, 0.92, 1.0)} if shot.get('mood') == 'uneasy' else ({'power': 160.0} if near_glass else {})
+            kw = {'power': 320.0, 'color': (1.0, 0.86, 0.68)} if shot.get('mood') == 'uneasy' else ({'power': 160.0} if near_glass else {})
             add_key(ob, cam, name=f'key_{name}', **kw)
         if near_glass and light != 'blackout':
             head = Vector((ob.location.x, ob.location.y, 1.6))

@@ -146,7 +146,7 @@ def cam_at(t):
 # rain costs ~10x render time: remove it (before static meshes are joined) unless the shot asks for rain: true
 if os.environ.get('NORAIN') == '1' or not shot.get('rain', False):
     for _o in [o for o in bpy.data.objects if o.name.startswith('rain')]: bpy.data.objects.remove(_o, do_unlink=True)
-roll = math.radians(13) if ang == 'dutch' else 0.0
+roll = math.radians(float(os.environ.get('DUTCH', 8))) if ang == 'dutch' else 0.0   # Sina #724: 13->8 deg
 bpy.context.view_layer.update()
 if kind == 'pov' and 'hero' in CH:
     hd = CH['hero']   # hide the whole body: POV = RED's eyes, phone drawn in post
