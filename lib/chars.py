@@ -16,7 +16,7 @@ R = math.radians
 # ---------- palette (lit colours; dark mode multiplies by DK) ----------
 SKIN = {'hero': (1.0, 0.76, 0.56), 'cashier': (0.97, 0.72, 0.6), 'stranger': (0.84, 0.6, 0.44), 'kid': (0.66, 0.44, 0.3)}
 LOOK = {
-    'hero':     dict(top=(0.86, 0.66, 0.16), legs=(0.22, 0.26, 0.4), shoe=(0.12, 0.12, 0.14), hat=(0.86, 0.1, 0.1), hair=None),
+    'hero':     dict(top=(1.0, 0.74, 0.06), legs=(0.22, 0.26, 0.4), shoe=(0.12, 0.12, 0.14), hat=(0.86, 0.1, 0.1), hair=None),
     'cashier':  dict(top=(0.15, 0.55, 0.55), legs=(0.3, 0.28, 0.32), shoe=(0.2, 0.15, 0.12), hat=None, hair=(0.78, 0.78, 0.8)),
     'stranger': dict(top=(0.1, 0.2, 0.72), legs=(0.03, 0.04, 0.16), shoe=(0.06, 0.05, 0.05), hat=None, hair=(0.1, 0.07, 0.05)),
     'kid':      dict(top=(0.95, 0.42, 0.08), legs=(0.25, 0.35, 0.65), shoe=(0.85, 0.15, 0.2), hat=None, hair=(0.12, 0.08, 0.05)),
@@ -201,6 +201,7 @@ def make_char(who, pose='stand', face='neutral', loc=(0, 0, 0), rot=0, dark=Fals
         if glasses is True:  # thin round frames; lens tinted so eyes + lids still read through
             for ex in (-1, 1):
                 _cyl(hd, (ex * 0.135, -0.372, -0.03), 0.095, 0.008, glass, (R(90), 0, 0), 'lens', verts=24)
+                bpy.context.object.hide_render = True   # Nima/Sina #724: no opaque lens, the staring eyes must read (rims + glint stay)
                 bpy.ops.mesh.primitive_torus_add(location=(ex * 0.135, -0.376, -0.03), major_radius=0.095, minor_radius=0.009, major_segments=32, minor_segments=6)
                 t = bpy.context.object; t.name = 'rim'; t.rotation_euler = (R(90), 0, 0); _add(t, hd, frame)
             _limb(hd, (-0.04, -0.38, -0.02), (0.04, -0.38, -0.02), 0.008, frame, 'bridge')
@@ -284,9 +285,9 @@ def animate(root, t, mouth=0.0, walk=0.0, look=0.0, state='idle'):
             # push_talk: the arm on the side he looks toward (camera side) drops ~10 cm on the bar so the tie reads
             near = state == 'push_talk' and abs(look) > 20 and (i == 1) == (look > 0)
             j.rotation_euler.z = (R(8) if i == 0 else -R(8))
-            if near:  # v7.9 camera-side arm goes OUT to its own side of the bar, lower, never across the chest
-                j.rotation_euler.x += R(14)
-                j.rotation_euler.z = (-R(10) if i == 0 else R(10))
+            if near:  # Nima (Sina #732): camera-side hand leaves the bar - open-palm protest gesture out at the side, never across the chest
+                j.rotation_euler.x = -R(48) + R(6) * math.sin(2 * math.pi * t / 0.9)
+                j.rotation_euler.z = (-R(38) if i == 0 else R(38))
             j.rotation_euler.z -= R(tw)   # cancel the torso twist so both hands stay planted on the door
         else:
             j.rotation_euler.z = 0.0
