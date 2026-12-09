@@ -238,7 +238,18 @@ def build(dark=False, seed=9, products=True):
     WX = -STORE_W / 2 + 0.1
     g.box('door_grey', T('door_grey', (0.42, 0.46, 0.49)), (WX + 0.04, 1.9, 1.15), (0.1, 1.1, 2.3))
     g.box('steel', steel, (WX + 0.12, 1.9, 1.05), (0.06, 0.9, 0.07))                       # panic bar
-    g.box('exit_sign_w', E('exit_green_w', (0.02, 0.45, 0.12), 0.9), (WX + 0.08, 1.9, 2.6), (0.1, 0.7, 0.25))   # v16b: dark green box, white EXIT text on it
+    g.box('exit_sign_w', E('exit_green_w', (0.02, 0.45, 0.12), 0.25), (WX + 0.08, 1.9, 2.6), (0.1, 0.7, 0.25))   # v18: dead EXIT (near-off)
+    # v18 (Sina #739): the side exit is CHAINED shut: two crossed chains, a padlock and an OUT OF ORDER paper -> nobody escapes
+    chain = T('chain', (0.55, 0.57, 0.6)); brass = T('brass', (0.78, 0.6, 0.22))
+    for (y0, z0, y1, z1) in ((1.42, 1.55, 2.38, 0.75), (1.42, 0.75, 2.38, 1.55)):
+        n = 18; ang = math.atan2(z1 - z0, y1 - y0)
+        for k in range(n):
+            t_ = (k + 0.5) / n; y_ = y0 + (y1 - y0) * t_; z_ = z0 + (z1 - z0) * t_ - 0.06 * math.sin(math.pi * t_)
+            thin = (0.012, 0.075, 0.03) if k % 2 == 0 else (0.03, 0.075, 0.012)
+            g.box('chain', chain, (WX + 0.14, y_, z_), thin, rx=ang)
+    g.box('brass', brass, (WX + 0.16, 1.9, 1.1), (0.05, 0.1, 0.11))
+    g.box('chain', chain, (WX + 0.16, 1.9, 1.2), (0.02, 0.07, 0.07))
+    g.box('paper', T('paper', (0.95, 0.94, 0.86)), (WX + 0.11, 2.12, 1.62), (0.01, 0.34, 0.24), rx=0.08)
     g.box('red', T('red', (0.9, 0.22, 0.27)), (WX + 0.06, 0.75, 1.45), (0.06, 0.14, 0.18))   # fire alarm pull
     g.box('alarm_led', E('alarm_red', (1.0, 0.08, 0.05), 6.0), (WX + 0.1, 0.75, 1.62), (0.03, 0.04, 0.04))
     g.box('dir_box', E('dir_box', (0.55, 0.85, 0.95), 0.2), (WX + 0.06, 0.95, 2.55), (0.08, 0.9, 0.32))
@@ -318,7 +329,7 @@ def build(dark=False, seed=9, products=True):
     ld = bpy.data.lights.new('exit_glow', 'POINT'); ld.color = (0.15, 1.0, 0.45); ld.shadow_soft_size = 0.3
     lo = bpy.data.objects.new('exit_glow', ld); lo.location = (10.0, STORE_D - 0.6, 2.6); room.objects.link(lo); glows.append(lo)
     ld = bpy.data.lights.new('exit_glow_w', 'POINT'); ld.color = (0.15, 1.0, 0.45); ld.shadow_soft_size = 0.3   # v16: west fire exit
-    lo = bpy.data.objects.new('exit_glow_w', ld); lo.location = (-STORE_W / 2 + 0.6, 1.9, 2.5); room.objects.link(lo); glows.append(lo)
+    lo = bpy.data.objects.new('exit_glow_w', ld); lo.location = (-STORE_W / 2 + 0.6, 1.9, 2.5); room.objects.link(lo); ld.energy = 3; ld.use_shadow = False   # v18: dead EXIT, not in glows
     ld = bpy.data.lights.new('street_light', 'AREA'); ld.shape = 'RECTANGLE'; ld.size = 16; ld.size_y = 2.0; ld.color = (0.45, 0.6, 1.0); ld.shadow_soft_size = 0
     lo = bpy.data.objects.new('street_light', ld); lo.location = (-2, -2.5, 2.0); lo.rotation_euler = (math.radians(-98), 0, 0); room.objects.link(lo); glows.append(lo)  # aimed slightly DOWN through the glass: floor streaks, no ceiling blob
     sd = bpy.data.lights.new('fill_sun', 'SUN'); sd.angle = math.radians(3)
@@ -378,7 +389,11 @@ def build(dark=False, seed=9, products=True):
     cu = bpy.data.curves.new('exit_text_w', 'FONT'); cu.body = 'EXIT'   # v16b
     cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = 0.17; cu.extrude = 0.003
     t = bpy.data.objects.new('exit_text_w', cu); t.location = (-STORE_W / 2 + 0.24, 1.9, 2.6); t.rotation_euler = (math.pi / 2, 0, math.pi / 2)
-    cu.materials.append(E('exit_white', (1.0, 1.0, 1.0), 1.5)); room.objects.link(t)
+    cu.materials.append(E('exit_white', (0.8, 0.9, 0.85), 0.35)); room.objects.link(t)
+    for i_, line in enumerate(('OUT OF', 'ORDER')):   # v18: hand-written note on the chained exit
+        cu = bpy.data.curves.new(f'ooo_{i_}', 'FONT'); cu.body = line; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = 0.075; cu.extrude = 0.002
+        t = bpy.data.objects.new(cu.name, cu); t.location = (-STORE_W / 2 + 0.222, 2.12, 1.66 - i_ * 0.08); t.rotation_euler = (math.pi / 2, 0, math.pi / 2)
+        cu.materials.append(T('marker_red', (0.75, 0.08, 0.08))); room.objects.link(t)
     _STATE['wet_floor'] = wf
     _STATE.update(lamps=lamps, nights=nights, glows=glows, sun=sun, panel=bpy.data.materials['light_panel'])
     set_light_state('dim' if dark else 'normal')
