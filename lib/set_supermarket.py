@@ -5,7 +5,7 @@
 # Empties (exact names used in part1.yaml): entrance, door, aisle1..aisle4, checkout, fridge, freezer, speaker,
 #   ceiling_lights, backroom_door. Characters face -Y (toward the entrance) by default.
 # Geometry is merged per material with bmesh (few objects => fast build + fast EEVEE/Freestyle).
-import bpy, bmesh, math, random
+import bpy, os, bmesh, math, random
 from mathutils import Vector, Matrix
 from toon import toon_mat
 
@@ -565,6 +565,10 @@ def set_mood(shot, cam, chars=None, f0=None, f1=None, post=True):
             ld.spot_size = math.radians(30); ld.spot_blend = 0.5; ld.shadow_soft_size = 0.1
             lo = bpy.data.objects.new(ld.name, ld); bpy.context.scene.collection.objects.link(lo)
             lo.location = (ob.location.x, -1.4, 2.3); lo.rotation_euler = (head - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
+    # v17e: lamp shadows cost a lot on the runners -> keep them only on the 4 lamps nearest to what the camera sees
+    fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); focus = Vector(cam.matrix_world.translation) + fwd * 3.0
+    lamps = sorted(_STATE.get('lamps', []), key=lambda L: (Vector(L.location) - focus).length)
+    for k, L in enumerate(lamps): L.data.use_shadow = k < int(os.environ.get('LAMP_SHADOWS', 4))
     if shot.get('mood') == 'uneasy': uneasy_grade(chars)
     if light == 'blackout':   # v17d: red endcaps/pennants glow too saturated in the dark and pull the eye off the silhouette
         for m in bpy.data.materials:
