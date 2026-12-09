@@ -44,7 +44,7 @@ shots:
       - 25
       - -15
       state: talk
-      looks: [[0, 25], [0.64, 25], [0.72, -35], [1, -35]]   # King #693 / Sina #695: snap to rolling can ~1.6-1.8 s
+      looks: [[0, 25], [0.64, 25], [0.72, -15], [1, -15]]   # King #693 / Sina #695: snap to rolling can ~1.6-1.8 s
   line:
     who: hero
     text: Third night. Easy money.
