@@ -81,7 +81,7 @@ for p in shot.get('props') or []:
         _arm = chm.make_arm(tuple(p.get('loc', (0, 8, 1.3))), p.get('rot', 0), p.get('reach', 1.4), dark)
         if p.get('reach_keys') and _arm:   # [[u, fraction_out], ...]: arm slides out of the shelf gap along its own axis
             _d = Vector((0, -1, 0)); _d.rotate(_arm.rotation_euler)
-            ARMS.append((_arm, _arm.location.copy(), _d, p.get('reach', 1.4) + 0.45, sorted(p['reach_keys'])))
+            ARMS.append((_arm, _arm.location.copy(), _d, p.get('reach', 1.4) + 1.0, sorted(p['reach_keys'])))
         if dark:   # a cold sliver of light so the pale arm reads in the blackout
             al = Vector(p.get('loc', (0, 8, 1.3))); bpy.ops.object.light_add(type='SPOT', location=(al.x - 0.9 if al.x > 0 else al.x + 0.6, al.y - 1.2, al.z + 1.2)); sl = bpy.context.object
             sl.data.energy = 160; sl.data.spot_size = math.radians(22); sl.data.color = (0.75, 0.85, 1.0)
