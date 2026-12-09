@@ -8,6 +8,7 @@ a = sys.argv[sys.argv.index('--') + 1:]
 ypath, sid, f0, f1, outdir = a[0], a[1], int(a[2]), int(a[3]), a[4]
 RFPS = int(os.environ.get('RFPS', 15))
 S = yaml.safe_load(open(ypath)); shot = next(s for s in S['shots'] if s['id'] == sid)
+ARMS = []   # stocker arms with reach_keys, animated per frame
 light = shot.get('light', 'normal'); dark = light == 'blackout'
 import toon; toon.SHADOW = 0.05 if dark else float(os.environ.get("SHADOW", 0.25))   # Mohsen/Sina #691: deeper toon shadow band
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -73,7 +74,10 @@ for p in shot.get('props') or []:
         if p.get('offset') and bpy.data.objects.get('wet_floor'): _wf = bpy.data.objects['wet_floor']; _wf.location.x += p['offset'][0]; _wf.location.y += p['offset'][1]
         if p.get('state') == 'fallen' and p.get('animate_from_shot_start'): WOBBLE = bpy.data.objects.get('wet_floor')
     if p.get('item') == 'stocker_arm' and hasattr(chm, 'make_arm'):
-        chm.make_arm(tuple(p.get('loc', (0, 8, 1.3))), p.get('rot', 0), p.get('reach', 1.4), dark)
+        _arm = chm.make_arm(tuple(p.get('loc', (0, 8, 1.3))), p.get('rot', 0), p.get('reach', 1.4), dark)
+        if p.get('reach_keys') and _arm:   # [[u, fraction_out], ...]: arm slides out of the shelf gap along its own axis
+            _d = Vector((0, -1, 0)); _d.rotate(_arm.rotation_euler)
+            ARMS.append((_arm, _arm.location.copy(), _d, p.get('reach', 1.4) + 0.45, sorted(p['reach_keys'])))
         if dark:   # a cold sliver of light so the pale arm reads in the blackout
             al = Vector(p.get('loc', (0, 8, 1.3))); bpy.ops.object.light_add(type='SPOT', location=(al.x - 0.9 if al.x > 0 else al.x + 0.6, al.y - 1.2, al.z + 1.2)); sl = bpy.context.object
             sl.data.energy = 160; sl.data.spot_size = math.radians(22); sl.data.color = (0.75, 0.85, 1.0)
@@ -215,6 +219,11 @@ for i in range(f0, min(f1, N)):
         for l in LAMPS: l.data.energy = 420 if on else 15
         if lampm: lampm.node_tree.nodes['Emission'].inputs['Strength'].default_value = 6.0 if on else 0.1
     animate_chars(i)
+    for _a, _b, _d, _L, _k in ARMS:
+        _f = _k[0][1] if t <= _k[0][0] else _k[-1][1]
+        for _p, _q in zip(_k, _k[1:]):
+            if _p[0] <= t <= _q[0]: _w = (t - _p[0]) / max(1e-6, _q[0] - _p[0]); _w = _w * _w * (3 - 2 * _w); _f = _p[1] + (_q[1] - _p[1]) * _w
+        _a.location = _b - _d * (1 - _f) * _L
     for wobj in wheels: wobj.rotation_euler.x = i * 0.6
     if WOBBLE:   # Wet Floor sign still rocking after VINCE vanished, dying out over ~2.4 s
         k = i * 30 / RFPS; amp = math.radians(6) * max(0.0, 1 - k / 72) ** 1.5

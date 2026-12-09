@@ -28,6 +28,10 @@ shots:
     target: aisle3
     angle: eye
     move: handheld
+    # Sina: from the aisle mouth, so the AISLE 9 sign (2.0,5.5,3.1) hangs in the top of frame and RED is under/behind it
+    pos: [2.7, 3.0, 2.0]
+    pos_end: [2.6, 3.4, 1.95]
+    look: [2.0, 8.0, 1.7]
   light: normal
   chars:
   - who: hero
@@ -378,7 +382,7 @@ shots:
     - 2.15
     pos_end:
     - 1.7
-    - 1.0
+    - 2.8
     - 2.0
     look:
     - 2.0
@@ -449,6 +453,7 @@ shots:
     - 1.5
     rot: -95
     reach: 0.75
+    reach_keys: [[0, 0], [0.83, 0], [0.95, 1], [1, 1]]   # Sina #751: arm slides out only in the last second
 - id: s10
   dur: 2.5
   cam:
